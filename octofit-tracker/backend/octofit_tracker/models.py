@@ -1,26 +1,26 @@
 from djongo import models
 
-class User(models.Model):
-    email = models.EmailField(unique=True)
-    name = models.CharField(max_length=100)
-    team = models.CharField(max_length=50)
-    is_active = models.BooleanField(default=True)
-    def __str__(self):
-        return self.email
-
 class Team(models.Model):
     name = models.CharField(max_length=50, unique=True)
     description = models.TextField(blank=True)
     def __str__(self):
         return self.name
 
+class User(models.Model):
+    email = models.EmailField(unique=True)
+    name = models.CharField(max_length=100)
+    team = models.ForeignKey(Team, on_delete=models.SET_NULL, null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    def __str__(self):
+        return self.email
+
 class Activity(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    type = models.CharField(max_length=50)
+    activity_type = models.CharField(max_length=50)
     duration = models.IntegerField()  # in minutes
     date = models.DateField()
     def __str__(self):
-        return f"{self.user.email} - {self.type}"
+        return f"{self.user.email} - {self.activity_type}"
 
 class Leaderboard(models.Model):
     team = models.ForeignKey(Team, on_delete=models.CASCADE)
